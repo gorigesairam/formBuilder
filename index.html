@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Drag-and -Drop Form Builder</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="builder-container">
+      <div class="toolbox">
+        <h3>Form Elements</h3>
+        <div class="draggable" draggable="true" data-type="big-heading">
+          Big Heading
+        </div>
+        <div class="draggable" draggable="true" data-type="small-heading">
+          Small Heading
+        </div>
+        <div class="draggable" draggable="true" data-type="paragraph">
+          Paragraph
+        </div>
+        <div class="draggable" draggable="true" data-type="textarea">
+          Text Area
+        </div>
+        <div class="draggable" draggable="true" data-type="textinput">
+          Text Input
+        </div>
+        <div class="draggable" draggable="true" data-type="select">
+          Drop down
+        </div>
+        <div class="draggable" draggable="true" data-type="radio">
+          Radio group
+        </div>
+        <div class="draggable" draggable="true" data-type="checkbox">
+          checkbox group
+        </div>
+      </div>
+
+      <div class="form-builder" id="form-builder">
+        <h3>Build Your Form</h3>
+      </div>
+    </div>
+  </body>
+  <script src="./script.js"></script>
+</html>

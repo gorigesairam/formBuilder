@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Survey Form</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: Arial, Helvetica, sans-serif;
+      }
+      body {
+        background-color: #f5f5f5;
+        padding: 30px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+      }
+      .survey-container {
+        background-color: #ffffff;
+        padding: 40px;
+        border-radius: 8px;
+        box-shadow: 0 4px rgb(0, 0, 0, 0.1);
+        width: 100%;
+        max-width: 1000px;
+      }
+      .form-group {
+        margin-bottom: 20px;
+      }
+      label {
+        font-size: 14px;
+        color: #170808;
+        width: 100%;
+      }
+      .bigHeadDiv input.big-heading {
+        font-size: 2rem;
+        font-weight: bold;
+        text-align: center;
+        width: 100%;
+        border: none;
+        background: none;
+        outline: none;
+      }
+
+      .smallHeadDiv input.small-heading {
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin-top: 10px;
+        width: 100%;
+        border: none;
+        background: none;
+        outline: none;
+      }
+
+      .paragraphDiv input.paragraph {
+        font-size: 1rem;
+        color: #333;
+        width: 100%;
+        border: none;
+        background: none;
+        outline: none;
+      }
+
+      .textInputBox,
+      .textAreaBox,
+      .selectBox {
+        width: 100%;
+        padding: 10px 12px;
+        font-size: 15px;
+        color: #333;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        background-color: #fafafa;
+        outline: none;
+        transition: all 0.25s ease;
+        margin-top: 6px;
+      }
+
+      /* Hover effect */
+      .textInputBox:hover,
+      .textAreaBox:hover,
+      .selectBox:hover {
+        border-color: #999;
+        background-color: #fff;
+      }
+
+      .textInputBox:focus,
+      .textAreaBox:focus,
+      .selectBox:focus {
+        border-color: #6200ea;
+        box-shadow: 0 0 5px rgba(98, 0, 234, 0.2);
+        background-color: #fff;
+      }
+
+      .textAreaBox {
+        min-height: 100px;
+        resize: vertical;
+      }
+
+      .selectBox {
+        appearance: none;
+
+        cursor: pointer;
+      }
+      .row {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        margin-top: 8px;
+      }
+
+      button {
+        padding: 12px 20px;
+        background-color: #6200ea;
+        color: white;
+        border-radius: 4px;
+        border: none;
+
+        font-size: 14px;
+
+        width: 100%;
+        margin-top: 20px;
+      }
+      button:hover {
+        background-color: #400099;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="survey-container">
+      <div id="surveyForm"></div>
+      <button id="saveBtn">Save</button>
+    </div>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        const formData = JSON.parse(localStorage.getItem("formData")) || [];
+        const surveyForm = document.getElementById("surveyForm");
+
+        formData.forEach((field) => {
+          const formGroup = document.createElement("div");
+          formGroup.classList.add("form-group");
+
+          // 🔹 Headings and Paragraphs
+          if (field.type === "big-heading") {
+            const heading = document.createElement("h1");
+            heading.textContent = field.label;
+            heading.classList.add("bigHeadDiv");
+            formGroup.appendChild(heading);
+          } else if (field.type === "small-heading") {
+            const heading = document.createElement("h3");
+            heading.textContent = field.label;
+            heading.classList.add("smallHeadDiv");
+            formGroup.appendChild(heading);
+          } else if (field.type === "paragraph") {
+            const para = document.createElement("p");
+            para.textContent = field.label;
+            para.classList.add("paragraphDiv");
+            formGroup.appendChild(para);
+          }
+
+          // 🔹 Inputs with labels
+          else if (field.type === "textinput") {
+            const label = document.createElement("label");
+            label.textContent = field.label;
+            formGroup.appendChild(label);
+
+            const input = document.createElement("input");
+            input.type = "text";
+            input.className = "textInputBox";
+            formGroup.appendChild(input);
+          } else if (field.type === "textarea") {
+            const label = document.createElement("label");
+            label.textContent = field.label;
+            formGroup.appendChild(label);
+
+            const textarea = document.createElement("textarea");
+            textarea.className = "textAreaBox";
+            formGroup.appendChild(textarea);
+          } else if (field.type === "select") {
+            const label = document.createElement("label");
+            label.textContent = field.label;
+            formGroup.appendChild(label);
+
+            const select = document.createElement("select");
+            select.className = "selectBox";
+            field.options.forEach((optionValue) => {
+              const option = document.createElement("option");
+              option.textContent = optionValue;
+              select.appendChild(option);
+            });
+            formGroup.appendChild(select);
+          }
+
+          // 🔹 Radio Buttons
+          else if (field.type === "radio") {
+            const label = document.createElement("label");
+            label.textContent = field.label;
+            formGroup.appendChild(label);
+
+            field.options.forEach((optionValue) => {
+              const radioWrapper = document.createElement("div");
+              radioWrapper.className = "row";
+
+              const radio = document.createElement("input");
+              radio.type = "radio";
+              radio.name = field.label;
+
+              const radioLabel = document.createElement("label");
+              radioLabel.textContent = optionValue;
+
+              radioWrapper.append(radio, radioLabel);
+              formGroup.appendChild(radioWrapper);
+            });
+          }
+
+          // 🔹 Checkboxes
+          else if (field.type === "checkbox") {
+            const label = document.createElement("label");
+            label.textContent = field.label;
+            formGroup.appendChild(label);
+
+            field.options.forEach((optionValue) => {
+              const checkBoxWrapper = document.createElement("div");
+              checkBoxWrapper.className = "row";
+
+              const checkBox = document.createElement("input");
+              checkBox.type = "checkbox";
+              checkBox.name = field.label;
+
+              const checkBoxLabel = document.createElement("label");
+              checkBoxLabel.textContent = optionValue;
+
+              checkBoxWrapper.append(checkBox, checkBoxLabel);
+              formGroup.appendChild(checkBoxWrapper);
+            });
+          }
+
+          surveyForm.appendChild(formGroup);
+        });
+      });
+    </script>
+  </body>
+</html>
